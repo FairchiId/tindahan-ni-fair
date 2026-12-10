@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="fil"><head><meta charset="utf-8"><title>Tindahan Ko</title>
+<meta name="claude:search" content="Inventory and sales tracker for a sari-sari store. Record sales, manage stock with low-stock alerts, track utang of customers, and see daily sales and profit. Phone-friendly point-of-sale style app with a PIN login.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--tx:#1d1d1b;--mu:#6b6b66;--ac:#d9480f;--ok:#2b8a3e;--bd:#e3e0d8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--card:#222221;--tx:#f2f0ea;--mu:#a5a39b;--ac:#ff8a4c;--ok:#69db7c;--bd:#38372f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#161615;--card:#222221;--tx:#f2f0ea;--mu:#a5a39b;--ac:#ff8a4c;--ok:#69db7c;--bd:#38372f;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:150px}
+#app{max-width:560px;margin:0 auto;padding:14px}
+h1{font-size:22px;margin:4px 0 12px}
+input{width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font-size:16px;margin-bottom:10px}
+button{font:inherit;cursor:pointer}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.it{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px;text-align:left;color:var(--tx);display:flex;flex-direction:column;gap:2px;min-height:84px}
+.it:disabled{opacity:.4}
+.it span{color:var(--ac);font-weight:700}
+.it small,.mu{color:var(--mu);font-size:13px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.low{border-color:var(--ac)}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:12px 16px;font-weight:700}
+.btn.g{background:var(--card);color:var(--tx);border:1px solid var(--bd)}
+.btn.s{padding:8px 12px;font-size:14px}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:34px;height:34px;border-radius:50%;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:18px}
+#cart{position:fixed;left:0;right:0;bottom:62px;background:var(--card);border-top:1px solid var(--bd);padding:10px 14px;max-height:45vh;overflow:auto}
+#cart .in{max-width:560px;margin:0 auto}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px);height:calc(62px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;border:0;background:none;color:var(--mu);font-size:13px;padding:8px 0}
+nav button.on{color:var(--ac);font-weight:700}
+nav button b{display:block;font-size:20px}
+#m{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:9}
+#m .box{background:var(--bg);width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:16px;max-height:90vh;overflow:auto}
+label{font-size:13px;color:var(--mu)}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.stat div{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px}
+.stat b{display:block;font-size:20px}
+#t{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:var(--ok);color:#fff;padding:8px 16px;border-radius:20px;display:none;z-index:10}
+.lg{max-width:360px;margin:12vh auto 0;text-align:center}.lg input{text-align:center}
+.tg{display:flex;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:4px;margin-bottom:12px}.tg button{flex:1;border:0;background:none;color:var(--mu);padding:10px;border-radius:9px;font-weight:600}.tg button.on{background:var(--ac);color:#fff}
+.hd{background:linear-gradient(135deg,#d9480f,#f08c00);color:#fff;border-radius:18px;padding:16px;margin-bottom:14px}
+.hd h1{color:#fff;margin:2px 0 10px}.hd small{opacity:.9}
+.hd .s{display:flex;gap:10px}.hd .s div{flex:1;background:rgba(255,255,255,.2);border-radius:12px;padding:8px 10px}.hd .s b{display:block;font-size:18px}
+.av{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-weight:700;color:#fff;margin-bottom:4px}
+.row .av{margin:0;flex:none}
+.it{box-shadow:0 1px 3px rgba(0,0,0,.07);transition:transform .08s}.it:active{transform:scale(.95)}
+.row{box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.bar{height:5px;border-radius:3px;background:var(--bd);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}.bar i.w{background:var(--ac)}
+nav button.on b{background:color-mix(in srgb,var(--ac) 16%,transparent);border-radius:14px;display:inline-block;padding:0 16px}
+#cart{border-radius:18px 18px 0 0;box-shadow:0 -4px 16px rgba(0,0,0,.15)}
+.exp{border-color:#e03131;background:color-mix(in srgb,#e03131 10%,var(--card))}
+.row.low,.it.low{background:color-mix(in srgb,var(--ac) 8%,var(--card))}
+.badge{background:var(--ac);color:#fff;border-radius:10px;padding:0 7px;font-size:12px;font-weight:700;margin-left:4px}
+input:focus{outline:2px solid var(--ac);border-color:transparent}
+.warn{background:color-mix(in srgb,var(--ac) 12%,var(--card));border:1px solid var(--ac);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+</style></head><body>
+<div id="app"></div><div id="m" onclick="if(event.target===this)closeM()"><div class="box" id="mb"></div></div><div id="t"></div>
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+let S={items:[],sales:[],debts:[]},tab='sell',cart={},q='';
+let UK='tk';
+function seed(){S.items=[
+{id:1,n:'Lucky Me Pancit Canton',p:15,c:12,q:24,l:6},{id:2,n:'Kopiko 3in1',p:7,c:5.5,q:40,l:10},
+{id:3,n:'Coke Mismo',p:20,c:16,q:12,l:4},{id:4,n:'Safeguard 55g',p:32,c:27,q:3,l:4},
+{id:5,n:'Itlog (piraso)',p:10,c:8,q:30,l:10},{id:6,n:'Yosi (stick)',p:8,c:6.5,q:20,l:10}]}
+const save=()=>{try{localStorage.setItem(UK,JSON.stringify(S))}catch(e){}};
+function loadData(u){UK='tk_'+u;S={items:[],sales:[],debts:[]};let r=null;try{r=localStorage.getItem(UK)}catch(e){}if(r){try{S=JSON.parse(r)}catch(e){seed()}}else seed()}
+const $=s=>document.querySelector(s);
+const peso=n=>'₱'+(+n).toLocaleString('en-PH',{maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const find=id=>S.items.find(i=>i.id===id);
+const total=()=>Object.entries(cart).reduce((a,[id,n])=>a+find(+id).p*n,0);
+function toast(x){const t=$('#t');t.textContent=x;t.style.display='block';setTimeout(()=>t.style.display='none',1800)}
+function openM(h){$('#mb').innerHTML=h;$('#m').style.display='flex'}
+let QR=null;
+function closeM(){if(QR){try{QR.stop().catch(()=>{})}catch(e){}QR=null}$('#m').style.display='none'}
+let SC={};
+function scanM(cb,cont){
+ SC={cb,cont};
+ openM(`<h1>I-scan ang code</h1><div id="rd" style="width:100%"></div><p class="mu" id="sm">Itutok ang camera sa barcode o QR.</p><label class="btn" style="display:block;text-align:center;margin-bottom:8px">📷 Kumuha ng litrato ng code<input type="file" accept="image/*" capture="environment" hidden onchange="scanFileIn(this)"></label><button class="btn g" style="width:100%" onclick="closeM()">Tapos</button>`);
+ if(typeof Html5Qrcode==='undefined'){$('#sm').textContent='Hindi na-load ang scanner. Kailangan ng internet. Pwede mo ring i-type ang code.';return}
+ QR=new Html5Qrcode('rd');let last=0;
+ QR.start({facingMode:'environment'},{fps:10,qrbox:{width:250,height:160}},t=>{const n=Date.now();if(n-last<1500)return;last=n;cb(t);if(!cont)closeM()},()=>{}).catch(()=>{QR=null;$('#sm').textContent='Hindi mabuksan ang live camera dito. Pindutin ang "Kumuha ng litrato ng code" sa taas, o i-type ang code.'})}
+function scanFileIn(inp){const f=inp.files[0];if(!f)return;
+ if(typeof Html5Qrcode==='undefined'){$('#sm').textContent='Hindi na-load ang scanner. Kailangan ng internet.';return}
+ new Html5Qrcode('rd').scanFile(f,false).then(t=>{SC.cb(t);if(!SC.cont)closeM();else $('#sm').textContent='Nabasa: '+t}).catch(()=>{$('#sm').textContent='Hindi nabasa ang code. Subukan ulit, mas malapit at malinaw ang litrato.'});inp.value=''}
+function scanSell(){scanM(t=>{const i=S.items.find(x=>x.bc===t);if(!i){toast('Walang paninda sa code na ito');return}if(i.q<1){toast(i.n+': ubos na');return}if((cart[i.id]||0)<i.q)cart[i.id]=(cart[i.id]||0)+1;toast('+ '+i.n);render()},true)}
+function scanItem(id){const d={n:$('#a').value,p:$('#b').value,c:$('#c').value,q:$('#d').value,l:$('#e').value,bc:$('#f').value,ex:$('#g').value};scanM(t=>{d.bc=t;setTimeout(()=>itemM(id,d),300)})}
+function go(t){tab=t;render()}
+let AU=null,ok=false,ACC=[],mode='in';
+try{ACC=JSON.parse(localStorage.getItem('tkacc'))||[]}catch(e){}
+try{const o=JSON.parse(localStorage.getItem('tkauth'));if(o&&!ACC.length){ACC=[o];localStorage.setItem('tkacc',JSON.stringify(ACC));const d=localStorage.getItem('tk');if(d)localStorage.setItem('tk_'+o.u,d)}}catch(e){}
+if(!ACC.length)mode='up';
+async function hash(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('tk'+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return btoa(unescape(encodeURIComponent('tk'+s)))}}
+function loginView(){
+ const up=mode==='up',k=`onkeydown="if(event.key=='Enter')go2()"`;
+ return `<div class="lg"><h1>\ud83c\udfea Tindahan Ko</h1><p class="mu">${up?'Gumawa ng bagong account':'Mag-log in sa account mo'}</p>
+ <div class="tg"><button class="${up?'':'on'}" onclick="setMode('in')">Mag-log in</button><button class="${up?'on':''}" onclick="setMode('up')">Gumawa ng account</button></div>
+ <input id="lu" placeholder="Username" autocomplete="username" autocapitalize="none" list="ul" ${k}>${up?'':`<datalist id="ul">${ACC.map(a=>`<option value="${esc(a.u)}">`).join('')}</datalist>`}
+ <input id="lp" type="password" placeholder="PIN o password" autocomplete="${up?'new-password':'current-password'}" ${k}>
+ ${up?`<input id="lp2" type="password" placeholder="Ulitin ang PIN o password" ${k}>`:''}
+ <p id="le" style="color:var(--ac);min-height:22px"></p>
+ <button class="btn" style="width:100%" onclick="go2()">${up?'Gumawa ng account':'Pumasok'}</button></div>`}
+function setMode(m){mode=m;render()}
+async function go2(){const u=$('#lu').value.trim(),p=$('#lp').value,e=$('#le'),a=ACC.find(x=>x.u.toLowerCase()===u.toLowerCase());
+ if(!u){e.textContent='Ilagay ang username.';return}
+ if(mode==='up'){
+  if(a){e.textContent='May gumagamit na ng username na ito. Pumili ng iba o mag-log in.';return}
+  if(p.length<4){e.textContent='Ang PIN o password ay dapat 4 o higit pang character.';return}
+  if(p!==$('#lp2').value){e.textContent='Hindi magkapareho ang PIN.';return}
+  AU={u,h:await hash(p)};ACC.push(AU);try{localStorage.setItem('tkacc',JSON.stringify(ACC))}catch(x){}
+ }else{
+  if(!a){e.textContent='Walang account na ganyan. Gumawa muna ng account.';return}
+  if(await hash(p)!==a.h){e.textContent='Maling PIN o password.';return}
+  AU=a}
+ loadData(AU.u);ok=true;tab='home';render();expPopup()}
+function expPopup(){const l=expL();if(!l.length)return;
+ openM(`<h1>⚠ Expiry alert</h1><p class="mu">${l.length} item ang paso na o malapit nang mag-expire:</p>${l.map(i=>`<div class="row ${expD(i)<0?'low':''}"><span><b>${esc(i.n)}</b><br><small class="mu">${i.q} natira</small></span><b style="color:var(--ac);text-align:right">${expT(i)}</b></div>`).join('')}<button class="btn" style="width:100%;margin-bottom:8px" onclick="closeM();go('stock')">Tingnan sa Stock</button><button class="btn g" style="width:100%" onclick="closeM()">Sige</button>`)}
+function logout(){ok=false;cart={};AU=null;mode='in';render()}
+const expD=i=>{if(!i.ex||i.q<=0)return 1e9;const t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(i.ex+'T00:00:00')-t)/864e5)};
+const expL=()=>S.items.filter(i=>expD(i)<=7).sort((a,b)=>expD(a)-expD(b));
+const expT=i=>{const d=expD(i);return d<0?'Paso na ('+(-d)+' araw)':d===0?'Mag-e-expire ngayon':'Mag-e-expire sa '+d+' araw'};
+function expBanner(){const l=expL();if(!l.length)return'';
+ const nb=typeof Notification!=='undefined'&&Notification.permission==='default',p=l.filter(i=>expD(i)<0).length;
+ return `<div class="warn"><b>⚠ ${p} paso na · ${l.length-p} malapit nang mag-expire</b>${l.slice(0,3).map(i=>`<div>${esc(i.n)} · ${expT(i)}</div>`).join('')}${l.length>3?`<div>at ${l.length-3} pa sa Stock tab</div>`:''}${nb?'<button class="btn s g" style="margin-top:8px" onclick="askNotif()">🔔 I-on ang notification</button>':''}</div>`}
+function askNotif(){try{Notification.requestPermission().then(()=>{render();notifyExp(true)})}catch(e){}}
+function notifyExp(f){try{if(typeof Notification==='undefined'||Notification.permission!=='granted')return;const l=expL();if(!l.length)return;if(!f&&sessionStorage.getItem('tkn'))return;sessionStorage.setItem('tkn','1');new Notification('Tindahan Ko: may expiry',{body:l.slice(0,3).map(i=>i.n+' - '+expT(i)).join(', ')})}catch(e){}}
+const COL=['#d9480f','#2b8a3e','#1c7ed6','#862e9c','#c2255c','#e67700'];
+const av=n=>`<div class="av" style="background:${COL[[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%6]}">${esc(n.trim().charAt(0).toUpperCase())}</div>`;
+function hdr(t){const td=new Date().toDateString(),s=S.sales.filter(x=>new Date(x.t).toDateString()===td),tot=s.reduce((a,x)=>a+x.tot,0),pr=s.reduce((a,x)=>a+x.pr,0),h=new Date().getHours(),g=h<12?'Magandang umaga':h<18?'Magandang hapon':'Magandang gabi';
+ return `<div class="hd"><small>${g}, ${esc(AU.u)}!</small><h1>${t}</h1><div class="s"><div><small>Benta ngayon</small><b>${peso(tot)}</b></div><div><small>Kita</small><b>${peso(pr)}</b></div></div></div>`}
+function render(){
+ if(!ok){$('#app').innerHTML=loginView();return}
+ notifyExp();
+ const v={home,sell,stock,debt,rep}[tab]();
+ const low=S.items.filter(i=>i.q<=i.l||expD(i)<=7).length,tabs=[['home','🏠','Home'],['sell','🛒','Benta'],['stock','📦','Stock'],['debt','📒','Utang'],['rep','📊','Ulat']];
+ $('#app').innerHTML=v+'<nav>'+tabs.map(t=>`<button class="${tab===t[0]?'on':''}" onclick="go('${t[0]}')"><b>${t[1]}</b>${t[2]}${t[0]==='stock'&&low?`<span class="badge">${low}</span>`:''}</button>`).join('')+'</nav>';
+}
+/* BENTA */
+function grid(){const k=q.toLowerCase();return S.items.filter(i=>i.n.toLowerCase().includes(k)||(i.bc&&i.bc===q)).map(i=>`<button class="it ${expD(i)<0?'exp':i.q<=i.l||expD(i)<=7?'low':''}" onclick="add(${i.id})" ${i.q<1?'disabled':''}>${av(i.n)}<b>${esc(i.n)}</b><span>${peso(i.p)}</span><small>${i.q} natira</small></button>`).join('')||'<p class="mu">Walang nahanap. Magdagdag sa Stock tab.</p>'}
+function home(){
+ const low=S.items.filter(i=>i.q<=i.l),db=S.debts.reduce((a,x)=>a+x.a,0),val=S.items.reduce((a,i)=>a+i.q*i.c,0),rs=S.sales.slice(-3).reverse();
+ return `${hdr('Dashboard')}${expBanner()}
+ <button class="btn" style="width:100%;font-size:18px;padding:16px;margin-bottom:12px" onclick="go('sell')">\ud83d\uded2 Magbenta</button>
+ <div class="stat"><div><span class="mu">Paninda</span><b>${S.items.length}</b></div><div><span class="mu">Paubos na</span><b style="color:${low.length?'var(--ac)':'inherit'}">${low.length}</b></div><div><span class="mu">Utang ng suki</span><b>${peso(db)}</b></div><div><span class="mu">Halaga ng stock</span><b>${peso(val)}</b></div></div>
+ <h1 style="font-size:18px">Paubos na</h1>${low.slice(0,3).map(i=>`<div class="row low">${av(i.n)}<span style="flex:1"><b>${esc(i.n)}</b></span><b>${i.q} natira</b></div>`).join('')||'<p class="mu">Ok pa lahat ng stock.</p>'}
+ <h1 style="font-size:18px">Expired / malapit nang mag-expire</h1>${expL().slice(0,3).map(i=>`<div class="row ${expD(i)<0?'exp':'low'}">${av(i.n)}<span style="flex:1"><b>${esc(i.n)}</b><br><small class="mu">${i.q} natira</small></span><b style="color:var(--ac);text-align:right">${expT(i)}</b></div>`).join('')||'<p class="mu">Walang malapit nang mag-expire.</p>'}${expL().length>3?`<p class="mu">at ${expL().length-3} pa sa Stock tab</p>`:''}
+ <h1 style="font-size:18px">Huling benta</h1>${rs.map(x=>`<div class="row"><span>${new Date(x.t).toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit'})}${x.u?' \u00b7 utang: '+esc(x.u):''}<br><small class="mu">${x.its.map(t=>esc(t.n)+' \u00d7'+t.q).join(', ')}</small></span><b>${peso(x.tot)}</b></div>`).join('')||'<p class="mu">Wala pang benta.</p>'}`}
+function sell(){return `${hdr('Benta')}${expBanner()}<div style="display:flex;gap:8px"><input style="flex:1" placeholder="Hanapin ang paninda" value="${esc(q)}" oninput="q=this.value;$('#list').innerHTML=grid()"><button class="btn" style="margin-bottom:10px" onclick="scanSell()">📷 Scan</button></div><div id="list" class="grid">${grid()}</div>${cartBar()}`}
+function cartBar(){const e=Object.entries(cart);if(!e.length)return'';
+ return `<div id="cart"><div class="in">${e.map(([id,n])=>{const i=find(+id);return `<div class="row" style="margin-bottom:6px"><span>${esc(i.n)}<br><small class="mu">${peso(i.p*n)}</small></span><span class="qty"><button onclick="chg(${id},-1)">−</button><b>${n}</b><button onclick="chg(${id},1)">+</button></span></div>`}).join('')}<button class="btn" style="width:100%" onclick="payM()">Bayaran · ${peso(total())}</button></div></div>`}
+function add(id){chg(id,1)}
+function chg(id,d){const i=find(id),n=(cart[id]||0)+d;if(n<=0)delete cart[id];else if(n<=i.q)cart[id]=n;render()}
+function payM(){openM(`<h1>${peso(total())}</h1><button class="btn" style="width:100%;margin-bottom:12px" onclick="done()">Cash (bayad na)</button><label>O ilista sa utang:</label><input id="dn" list="dl" placeholder="Pangalan ng suki"><datalist id="dl">${S.debts.map(d=>`<option value="${esc(d.n)}">`).join('')}</datalist><button class="btn g" style="width:100%" onclick="done(true)">Ilista sa utang</button>`)}
+function done(u){
+ let name=null;if(u){name=$('#dn').value.trim();if(!name){$('#dn').focus();return}}
+ const its=Object.entries(cart).map(([id,n])=>{const i=find(+id);i.q-=n;return{n:i.n,q:n,p:i.p,c:i.c}});
+ const tot=its.reduce((a,x)=>a+x.p*x.q,0),pr=its.reduce((a,x)=>a+(x.p-x.c)*x.q,0);
+ S.sales.push({t:Date.now(),its,tot,pr,u:name});
+ if(name){let d=S.debts.find(x=>x.n.toLowerCase()===name.toLowerCase());if(!d){d={n:name,a:0};S.debts.push(d)}d.a+=tot}
+ cart={};save();closeM();render();toast('Naitala ang benta ✓')}
+/* STOCK */
+function stock(){return `${hdr('Stock')}${expBanner()}<button class="btn" style="width:100%;margin-bottom:10px" onclick="itemM()">+ Bagong paninda</button>`+S.items.map(i=>`<div class="row ${expD(i)<0?'exp':i.q<=i.l||expD(i)<=7?'low':''}">${av(i.n)}<span style="flex:1"><b>${esc(i.n)}</b><br><small class="mu">Benta ${peso(i.p)} · Puhunan ${peso(i.c)}</small>${expD(i)<=7?`<br><small style="color:var(--ac);font-weight:700">⏰ ${expT(i)}</small>`:''}<div class="bar"><i class="${i.q<=i.l?'w':''}" style="width:${Math.min(100,i.q/Math.max(i.l*4,1)*100)}%"></i></div>${i.q<=i.l?'<br><small style="color:var(--ac)">⚠ Paubos na</small>':''}</span><span style="text-align:right"><b style="font-size:20px">${i.q}</b><br><button class="btn s g" onclick="itemM(${i.id})">Edit</button></span></div>`).join('')}
+function itemM(id,d){const i=d||(id?find(id):{n:'',p:'',c:'',q:'',l:5,bc:''});
+ openM(`<h1>${id?'I-edit':'Bagong paninda'}</h1><label>Pangalan</label><input id="a" value="${esc(i.n)}"><label>Presyo (benta)</label><input id="b" type="number" inputmode="decimal" value="${i.p}"><label>Puhunan (bili mo)</label><input id="c" type="number" inputmode="decimal" value="${i.c}"><label>Stock ngayon</label><input id="d" type="number" inputmode="numeric" value="${i.q}"><label>Paalalahanan kapag ${''}natira na lang</label><input id="e" type="number" inputmode="numeric" value="${i.l}"><label>Barcode / QR (optional)</label><div style="display:flex;gap:8px"><input id="f" style="flex:1" value="${esc(i.bc||'')}" placeholder="I-scan o i-type"><button class="btn g" style="margin-bottom:10px" onclick="scanItem(${id||0})">📷</button></div><label>Petsa ng expiry (optional)</label><input id="g" type="date" value="${esc(i.ex||'')}"><button class="btn" style="width:100%;margin-bottom:8px" onclick="saveItem(${id||0})">I-save</button>${id?`<button class="btn g" style="width:100%" onclick="delItem(${id})">Burahin</button>`:''}`)}
+function saveItem(id){const n=$('#a').value.trim();if(!n)return;
+ const o={n,p:+$('#b').value||0,c:+$('#c').value||0,q:Math.max(0,+$('#d').value||0),l:+$('#e').value||0,bc:$('#f').value.trim(),ex:$('#g').value};
+ if(id)Object.assign(find(id),o);else S.items.push({id:Date.now(),...o});
+ save();closeM();render()}
+let delArm=0;
+function delItem(id){if(delArm!==id){delArm=id;toast('Pindutin ulit para burahin');return}S.items=S.items.filter(i=>i.id!==id);delArm=0;delete cart[id];save();closeM();render()}
+/* UTANG */
+function debt(){const d=S.debts.filter(x=>x.a>0);
+ return `${hdr('Utang')}<div class="stat"><div><span class="mu">Kabuuang utang</span><b>${peso(d.reduce((a,x)=>a+x.a,0))}</b></div><div><span class="mu">Bilang ng may utang</span><b>${d.length}</b></div></div>`+(d.map(x=>`<div class="row">${av(x.n)}<span style="flex:1"><b>${esc(x.n)}</b><br><b style="color:var(--ac)">${peso(x.a)}</b></span><button class="btn s" onclick="payD(${S.debts.indexOf(x)})">Nagbayad</button></div>`).join('')||'<p class="mu">Walang utang. 🎉 Pwede kang mag-ilista ng utang sa Benta tab.</p>')}
+function payD(i){const d=S.debts[i];openM(`<h1>${esc(d.n)}</h1><p class="mu">Utang: ${peso(d.a)}</p><label>Magkano ang binayad?</label><input id="pa" type="number" inputmode="decimal" value="${d.a}"><button class="btn" style="width:100%" onclick="doPay(${i})">I-save</button>`)}
+function doPay(i){const v=Math.min(+$('#pa').value||0,S.debts[i].a);if(v<=0)return;S.debts[i].a-=v;save();closeM();render();toast('Naitala ang bayad ✓')}
+/* ULAT */
+function rep(){const td=new Date().toDateString(),s=S.sales.filter(x=>new Date(x.t).toDateString()===td);
+ const tot=s.reduce((a,x)=>a+x.tot,0),pr=s.reduce((a,x)=>a+x.pr,0),cash=s.filter(x=>!x.u).reduce((a,x)=>a+x.tot,0);
+ const low=S.items.filter(i=>i.q<=i.l),val=S.items.reduce((a,i)=>a+i.q*i.c,0);
+ const top={};s.forEach(x=>x.its.forEach(t=>top[t.n]=(top[t.n]||0)+t.q));
+ const tp=Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,5);
+ return `<h1>Ulat ngayong araw</h1><div class="stat"><div><span class="mu">Benta</span><b>${peso(tot)}</b></div><div><span class="mu">Kita</span><b style="color:var(--ok)">${peso(pr)}</b></div><div><span class="mu">Cash na pumasok</span><b>${peso(cash)}</b></div><div><span class="mu">Halaga ng stock</span><b>${peso(val)}</b></div></div>
+ <h1 style="font-size:18px">Best seller</h1>${tp.map(t=>`<div class="row"><span>${esc(t[0])}</span><b>${t[1]} pcs</b></div>`).join('')||'<p class="mu">Wala pang benta ngayon.</p>'}
+ <h1 style="font-size:18px">Paubos na</h1>${low.map(i=>`<div class="row low"><span>${esc(i.n)}</span><b>${i.q} natira</b></div>`).join('')||'<p class="mu">Ok pa lahat ng stock.</p>'}
+ <p class="mu" style="margin-top:16px">Naka-save ang data sa browser ng phone na ito.</p><button class="btn g" style="width:100%" onclick="logout()">Mag-log out (${esc(AU.u)})</button>`}
+render();
+</script></body></html>
